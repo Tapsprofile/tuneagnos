@@ -1,2 +1,2 @@
 # tuneagnos
-This is the tune Agnos Games
+This is the Tune Agnos gamings
