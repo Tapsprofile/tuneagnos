@@ -1,0 +1,39 @@
+apiVersion: "agones.dev/v1"
+kind: Fleet
+metadata:
+  name: xonotic
+spec:
+  # The number of GameServers to keep ready
+  replicas: 2
+  scheduling: Packed
+  template:
+    spec:
+      ports:
+      - name: default
+        containerPort: 26000
+        protocol: UDP
+      template:
+        spec:
+          containers:
+          - name: xonotic
+            image: gcr.io/agones-images/xonotic-example:0.3
+            resources:
+              requests:
+                cpu: 200m
+                memory: 500Mi
+              limits:
+                cpu: 200m
+                memory: 500Mi
+---
+apiVersion: "autoscaling.agones.dev/v1"
+kind: FleetAutoscaler
+metadata:
+  name: xonotic-autoscaler
+spec:
+  fleetName: xonotic
+  policy:
+    type: Buffer
+    buffer:
+      bufferSize: 2
+      minReplicas: 2
+      maxReplicas: 10
