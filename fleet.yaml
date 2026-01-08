@@ -1,0 +1,48 @@
+apiVersion: "agones.dev/v1"
+kind: Fleet
+metadata:
+  name: xonotic
+spec:
+  # The number of GameServers to keep ready
+  replicas: 2
+  scheduling: Packed
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    spec:
+      ports:
+      - name: default
+        portPolicy: Dynamic
+        containerPort: 26000
+        protocol: UDP
+      health:
+        initialDelaySeconds: 30
+        periodSeconds: 60
+      template:
+        spec:
+          containers:
+          - name: xonotic
+            image: gcr.io/agones-images/xonotic-example:0.3
+            resources:
+              requests:
+                memory: "64Mi"
+                cpu: "20m"
+              limits:
+                memory: "128Mi"
+                cpu: "100m"
+---
+apiVersion: "autoscaling.agones.dev/v1"
+kind: FleetAutoscaler
+metadata:
+  name: xonotic-autoscaler
+spec:
+  fleetName: xonotic
+  policy:
+    type: Buffer
+    buffer:
+      bufferSize: 2
+      minReplicas: 2
+      maxReplicas: 10
